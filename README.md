@@ -39,4 +39,7 @@ $ ./lpac-fm350-gl-wrapper profile list | jq
   }
 }
 
+# Download a eSIM profile
+$ ./lpac-fm350-gl-wrapper profile download -a 'LPA:1$rsp.truphone.com$QRF-SPEEDTEST'
+
 ```
