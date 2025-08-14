@@ -49,7 +49,7 @@ var (
 
 	cchoRegex    = regexp.MustCompile(`(?m)^(\d+)$`)
 	cglaRegex    = regexp.MustCompile(`\+CGLA:\s*(\d+),"([^"]+)"`)
-	dualsimRegex = regexp.MustCompile(`\++GTDUALSIM :\s*(\d+).*"`)
+	dualsimRegex = regexp.MustCompile(`\+GTDUALSIM\s*:\s*(\d+)`)
 )
 
 func NewModemClient(portName string) (*ModemClient, error) {
