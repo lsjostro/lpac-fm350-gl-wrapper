@@ -47,8 +47,9 @@ var (
 
 	sessionId = -1
 
-	cchoRegex = regexp.MustCompile(`(?m)^(\d+)$`)
-	cglaRegex = regexp.MustCompile(`\+CGLA:\s*(\d+),"([^"]+)"`)
+	cchoRegex    = regexp.MustCompile(`(?m)^(\d+)$`)
+	cglaRegex    = regexp.MustCompile(`\+CGLA:\s*(\d+),"([^"]+)"`)
+	dualsimRegex = regexp.MustCompile(`\++GTDUALSIM :\s*(\d+).*"`)
 )
 
 func NewModemClient(portName string) (*ModemClient, error) {
@@ -134,11 +135,21 @@ func main() {
 	defer client.Close()
 
 	// // Switch to ESIM mode
-	// resp, err := client.SendCommand("AT+GTDUALSIM=1")
-	// if strings.LastIndex(resp, "ERROR") > -1 {
-	// 	fmt.Println("error: failed to switch to ESIM", resp)
-	// 	os.Exit(1)
-	// }
+	resp, err := client.SendCommand("AT+GTDUALSIM?")
+	if err != nil {
+		panic(err)
+	}
+	dualsimResp := dualsimRegex.FindAllStringSubmatch(resp, -1)
+	if dualsimResp[0][1] != "1" {
+		atResp, err := client.SendCommand("AT+GTDUALSIM=1")
+		if err != nil {
+			panic(err)
+		}
+		if strings.LastIndex(atResp, "ERROR") > -1 {
+			fmt.Println("error: failed to switch to ESIM", atResp)
+			os.Exit(1)
+		}
+	}
 
 	// Parse lpac command output
 	go func() {
