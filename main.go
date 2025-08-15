@@ -43,7 +43,8 @@ type Response struct {
 const modemDevice = "/dev/ttyUSB3"
 
 var (
-	modemTimeout = 60 * time.Second
+	// 10 minutes modem deadline timeout
+	modemTimeout = 600 * time.Second
 
 	sessionId = -1
 
@@ -84,8 +85,6 @@ func (m *ModemClient) SendCommand(command string) (string, error) {
 	deadline := time.Now().Add(modemTimeout)
 
 	for time.Now().Before(deadline) {
-		m.port.SetReadTimeout(100 * time.Millisecond)
-
 		if m.scanner.Scan() {
 			line := strings.TrimSpace(m.scanner.Text())
 			if line == "" {
